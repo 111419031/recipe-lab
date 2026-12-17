@@ -295,27 +295,65 @@ categoryTrack.addEventListener("scroll", () => {
    04. 購物籃位置
 ========================================= */
 
-// 購物籃隨分類移動產生視覺上的位移
+/* =========================================
+   04. 購物籃位置
+========================================= */
+
+// 購物籃依照四個分類的滑動進度移動
 function updateBasketPosition() {
 
-    if (!basketArea) {
+    if (!basketArea || !categoryTrack) {
         return;
     }
 
-    const movement = Math.min(
-        categoryTrack.scrollLeft * 0.12,
-        100
+    // 取得分類區域目前可滑動的總距離
+    const maxScroll =
+        categoryTrack.scrollWidth - categoryTrack.clientWidth;
+
+    // 取得目前的滑動比例（0～1）
+    const progress = maxScroll > 0
+        ? Math.max(
+            0,
+            Math.min(1, categoryTrack.scrollLeft / maxScroll)
+        )
+        : 0;
+
+    // 取得購物籃目前的 CSS 左側位置
+    const startLeft = parseFloat(
+        getComputedStyle(basketArea).left
+    ) || 0;
+
+    // 取得購物籃實際寬度
+    const basketWidth =
+        basketArea.getBoundingClientRect().width;
+
+    // 計算購物籃最右側仍可保留的空間
+    const maxShift = Math.max(
+        0,
+        window.innerWidth - basketWidth - startLeft * 2
     );
 
+    // 根據分類進度計算移動距離
+    const movement = maxShift * progress;
+
+    // 更新購物籃位置
     basketArea.style.transform =
         `translateX(${movement}px)`;
 
 }
 
 
-// 監聽分類滑動
+// 分類滑動時同步移動購物籃
 categoryTrack.addEventListener(
     "scroll",
+    updateBasketPosition,
+    { passive: true }
+);
+
+
+// 螢幕尺寸改變時重新計算
+window.addEventListener(
+    "resize",
     updateBasketPosition
 );
 
