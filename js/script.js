@@ -329,11 +329,253 @@ const ingredientCards = document.querySelectorAll(
     ".ingredient-card"
 );
 
+/* =========================================
+   05A. 食材介紹與長按動畫
+========================================= */
+
+// 每種食材的營養特色介紹
+const ingredientDescriptions = {
+    "白米": "我是成分單純、好消化的碳水化合物來源！",
+    "麵類": "我主要提供碳水化合物，能為身體補充活動所需的能量！",
+    "馬鈴薯泥": "我含有澱粉，也能提供鉀，是日常飲食中的能量來源！",
+    "穀物": "全穀類含有膳食纖維與多種維生素，是均衡飲食的好幫手！",
+
+    "豬肉": "我富含蛋白質，也含有維生素 B1，能參與身體能量代謝！",
+    "雞肉": "我是優質蛋白質來源，也含有維生素 B 群！",
+    "牛肉": "我含有蛋白質、鐵與維生素 B12，有助於維持正常生理機能！",
+    "魚肉": "我提供優質蛋白質，部分魚類還含有 Omega-3 脂肪酸！",
+    "豆腐": "我是植物性蛋白質來源，也能依製作方式提供不同含量的鈣！",
+    "雞蛋": "我含有優質蛋白質、膽鹼及多種營養素，是營養豐富的食材！",
+
+    "高麗菜": "我含有維生素 C、維生素 K 與膳食纖維！",
+    "青花菜": "我富含維生素 C，也含有葉酸與膳食纖維！",
+    "白菜": "我水分充足、熱量低，也能提供膳食纖維與維生素！",
+    "菠菜": "我含有葉酸、維生素 K 與植物性鐵質！",
+    "空心菜": "我含有膳食纖維、β-胡蘿蔔素及多種維生素！",
+    "小黃瓜": "我含有豐富水分，口感清爽，也能補充少量膳食纖維！"
+};
+
+
+// 建立食材介紹框
+function showIngredientInfo(card) {
+
+    const ingredientName = card.dataset.ingredient;
+    const description = ingredientDescriptions[ingredientName];
+
+    // 沒有介紹資料就不顯示
+    if (!description) return;
+
+    // 避免重複建立介紹框
+    hideIngredientInfo(card);
+
+    const bubble = document.createElement("div");
+
+    bubble.className = "ingredient-info-bubble";
+    bubble.textContent = description;
+
+    bubble.setAttribute("role", "status");
+    bubble.setAttribute("aria-live", "polite");
+
+    // 依照食材所在位置決定介紹框方向
+    const cardPosition = card.getBoundingClientRect();
+
+    if (cardPosition.left + cardPosition.width / 2 > window.innerWidth / 2) {
+        bubble.classList.add("bubble-left");
+    } else {
+        bubble.classList.add("bubble-right");
+    }
+
+    card.appendChild(bubble);
+
+    // 提高目前食材的顯示層級
+    card.classList.add("info-active");
+
+    // 啟動晃動動畫
+    card.classList.add("info-wobble");
+
+    // 晃動結束後移除動畫狀態
+    setTimeout(() => {
+        card.classList.remove("info-wobble");
+    }, 2000);
+
+}
+
+
+// 關閉食材介紹框
+function hideIngredientInfo(card) {
+
+    const oldBubble = card.querySelector(".ingredient-info-bubble");
+
+    if (oldBubble) {
+        oldBubble.remove();
+    }
+
+    card.classList.remove("info-active");
+    card.classList.remove("info-wobble");
+
+}
+
+
+// 每張食材卡片分別設定 5 秒計時器
+ingredientCards.forEach((card) => {
+
+    let holdTimer = null;
+    let bubbleTimer = null;
+    let holdTriggered = false;
+    let pointerStart = null;
+
+    // 開始計時
+    function startIngredientTimer() {
+
+        clearTimeout(holdTimer);
+        clearTimeout(bubbleTimer);
+
+        holdTriggered = false;
+
+        holdTimer = setTimeout(() => {
+
+            holdTriggered = true;
+
+            showIngredientInfo(card);
+
+        }, 5000);
+
+    }
+
+
+    // 取消計時
+    function cancelIngredientTimer() {
+
+        clearTimeout(holdTimer);
+
+    }
+
+
+    // 電腦：滑鼠進入食材後開始計時
+    card.addEventListener("pointerenter", (event) => {
+
+        if (event.pointerType !== "mouse") return;
+
+        startIngredientTimer();
+
+    });
+
+
+    // 電腦：滑鼠離開食材後取消計時並關閉介紹
+    card.addEventListener("pointerleave", (event) => {
+
+        if (event.pointerType !== "mouse") return;
+
+        cancelIngredientTimer();
+        hideIngredientInfo(card);
+
+    });
+
+
+    // 手機與平板：手指按住食材開始計時
+    card.addEventListener("pointerdown", (event) => {
+
+        if (event.pointerType !== "touch") return;
+
+        pointerStart = {
+            x: event.clientX,
+            y: event.clientY
+        };
+
+        startIngredientTimer();
+
+    });
+
+
+    // 手指移動太多時，取消長按計時
+    card.addEventListener("pointermove", (event) => {
+
+        if (event.pointerType !== "touch" || !pointerStart) return;
+
+        const moveX = Math.abs(event.clientX - pointerStart.x);
+        const moveY = Math.abs(event.clientY - pointerStart.y);
+
+        if (moveX > 12 || moveY > 12) {
+
+            cancelIngredientTimer();
+
+            pointerStart = null;
+
+        }
+
+    });
+
+
+    // 手指放開
+    card.addEventListener("pointerup", (event) => {
+
+        if (event.pointerType !== "touch") return;
+
+        cancelIngredientTimer();
+
+        pointerStart = null;
+
+        // 如果已經觸發長按，阻止接下來的 click 選取
+        if (holdTriggered) {
+
+            card.dataset.suppressNextClick = "true";
+
+            // 長按介紹框短暫保留，之後自動關閉
+            bubbleTimer = setTimeout(() => {
+
+                hideIngredientInfo(card);
+
+            }, 4500);
+
+            // 清除 click 防止旗標
+            setTimeout(() => {
+
+                card.dataset.suppressNextClick = "false";
+
+            }, 800);
+
+        }
+
+    });
+
+
+    // 手指中途取消操作
+    card.addEventListener("pointercancel", () => {
+
+        cancelIngredientTimer();
+
+        pointerStart = null;
+
+        holdTriggered = false;
+
+    });
+
+
+    // 避免手機長按跳出瀏覽器預設選單
+    card.addEventListener("contextmenu", (event) => {
+
+        event.preventDefault();
+
+    });
+
+});
+
+
+// 為每張食材卡片加入點擊事件
 
 // 為每張食材卡片加入點擊事件
 ingredientCards.forEach((card) => {
 
     card.addEventListener("click", () => {
+
+        // 長按已經觸發介紹時，不執行食材選取
+        if (card.dataset.suppressNextClick === "true") {
+
+            card.dataset.suppressNextClick = "false";
+
+            return;
+
+        }
 
         const ingredientName = card.dataset.ingredient;
 
@@ -351,6 +593,7 @@ ingredientCards.forEach((card) => {
     });
 
 });
+
 
 
 // 選取食材
