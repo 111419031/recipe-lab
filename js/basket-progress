@@ -1,0 +1,66 @@
+
+/* =========================================
+   PAGE 02：購物籃分類進度動畫
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const categoryTrack = document.querySelector(".category-track");
+    const basketArea = document.querySelector(".shopping-basket-area");
+
+    // 找不到必要元素時停止執行
+    if (!categoryTrack || !basketArea) return;
+
+    // 計算購物籃目前應該移動的位置
+    function updateBasketPosition() {
+
+        const maxScroll = categoryTrack.scrollWidth - categoryTrack.clientWidth;
+
+        // 取得目前分類滑動進度（0～1）
+        const progress = maxScroll > 0
+            ? Math.max(0, Math.min(1, categoryTrack.scrollLeft / maxScroll))
+            : 0;
+
+        // 取得購物籃原本的左側位置
+        const startLeft = parseFloat(
+            window.getComputedStyle(basketArea).left
+        ) || 0;
+
+        // 計算購物籃能夠移動的最大距離
+        const basketWidth = basketArea.getBoundingClientRect().width;
+
+        const maxLeft = window.innerWidth - basketWidth - startLeft;
+
+        const maxShift = Math.max(0, maxLeft - startLeft);
+
+        // 根據分類進度計算移動距離
+        const shift = maxShift * progress;
+
+        // 更新 CSS 變數
+        basketArea.style.setProperty(
+            "--basket-shift",
+            `${shift}px`
+        );
+
+    }
+
+    // 分類滑動時更新購物籃位置
+    categoryTrack.addEventListener(
+        "scroll",
+        updateBasketPosition,
+        { passive: true }
+    );
+
+    // 視窗大小改變時重新計算
+    window.addEventListener(
+        "resize",
+        updateBasketPosition
+    );
+
+    // 初始位置
+    requestAnimationFrame(updateBasketPosition);
+
+    // 頁面切換後重新確認位置
+    window.addEventListener("pageshow", updateBasketPosition);
+
+});
