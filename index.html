@@ -26,6 +26,15 @@
 
         <main class="home-main">
 
+            <!-- 右上角登入按鈕 -->
+                    <button
+                     id="home-login-btn"
+                      class="main-button home-login-btn"
+                     type="button"
+                    >
+                       登入
+                    </button>
+
             <!-- 中央招牌 Logo -->
             <div class="home-logo-area">
                 <img
@@ -85,6 +94,22 @@
     ================================== -->
 
     <section id="page-select" class="page">
+        <!-- 左上角返回首頁按鈕 -->
+<button
+    id="select-home-btn"
+    class="select-home-btn"
+    type="button"
+    aria-label="返回首頁"
+    title="返回首頁"
+>
+    <svg
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+    >
+        <path d="M3 10.8L12 3l9 7.8v9.1c0 .6-.4 1-1 1h-5.5v-6.2h-5V21H4c-.6 0-1-.4-1-1v-9.2z"/>
+    </svg>
+</button>
 
         <!-- 橫向分類瀏覽區 -->
         <div id="category-track" class="category-track">
@@ -428,6 +453,19 @@
 
 <script src="js/recipes.js" defer></script>
 <script src="js/script.js" defer></script>
+<script src="js/basket-progress.js" defer></script>
+<script>
+    // 食材選取頁：返回首頁
+    document.getElementById("select-home-btn").addEventListener("click", function () {
+
+        document.querySelectorAll(".page").forEach(function (page) {
+            page.classList.remove("active");
+        });
+
+        document.getElementById("page-home").classList.add("active");
+
+    });
+</script>
 
 </body>
 </html>
