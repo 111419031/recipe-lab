@@ -632,19 +632,34 @@ img {
     bottom: calc(var(--basket-height) + 25px);
 }
 
-/* 購物籃固定區域 */
+
+/* 購物籃固定區域與進度移動 */
 .shopping-basket-area {
+
     position: fixed;
+
     z-index: 20;
 
     left: 25px;
+
     bottom: 10px;
 
     width: 280px;
+
     height: var(--basket-height);
 
     pointer-events: none;
+
+    /* 依照 JavaScript 計算的進度移動 */
+    transform: translateX(var(--basket-shift, 0px));
+
+    /* 平滑移動效果 */
+    transition: transform 0.65s cubic-bezier(.22,.8,.25,1);
+
+    will-change: transform;
+
 }
+
 
 /* 購物籃圖片 */
 .basket-image {
@@ -1869,4 +1884,137 @@ img {
     .ingredient-info-bubble {
         animation: none;
     }
+}
+/* =================================
+   新增：首頁登入按鈕
+================================= */
+
+#page-home .home-login-btn {
+    position: absolute;
+    top: 28px;
+    right: 32px;
+    z-index: 100;
+
+    width: auto;
+    min-width: 0;
+    padding: 10px 22px;
+
+    font-size: 16px;
+}
+
+
+/* =================================
+   新增：食材頁返回首頁按鈕
+================================= */
+
+#page-select .select-home-btn {
+    position: fixed;
+    top: 24px;
+    left: 28px;
+    z-index: 1000;
+
+    width: 46px;
+    height: 46px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 8px;
+
+    background: transparent;
+    border: none;
+    cursor: pointer;
+
+    transition: transform 0.2s ease;
+}
+
+#page-select .select-home-btn svg {
+    width: 100%;
+    height: 100%;
+    fill: #ffffff;
+
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
+#page-select .select-home-btn:hover {
+    transform: scale(1.1);
+}
+
+#page-select .select-home-btn:active {
+    transform: scale(0.95);
+}
+
+
+/* =================================
+   RWD：平板
+================================= */
+
+@media (max-width: 1024px) {
+
+    #page-home .home-login-btn {
+        top: 20px;
+        right: 22px;
+        padding: 9px 18px;
+        font-size: 15px;
+    }
+
+    #page-select .select-home-btn {
+        top: 18px;
+        left: 20px;
+        width: 42px;
+        height: 42px;
+    }
+
+}
+
+
+/* =================================
+   RWD：手機
+================================= */
+
+@media (max-width: 600px) {
+
+    #page-home .home-login-btn {
+        top: 14px;
+        right: 14px;
+        padding: 8px 15px;
+        font-size: 14px;
+    }
+
+    #page-select .select-home-btn {
+        top: 12px;
+        left: 12px;
+        width: 38px;
+        height: 38px;
+    }
+
+    /* 手機版首頁 Logo 稍微向右移 */
+    #page-home .home-logo {
+        translate: 8px 0;
+    }
+
+}
+
+
+/* =================================
+   RWD：極窄手機
+================================= */
+
+@media (max-width: 380px) {
+
+    #page-home .home-login-btn {
+        top: 10px;
+        right: 10px;
+        padding: 7px 12px;
+        font-size: 13px;
+    }
+
+    #page-select .select-home-btn {
+        top: 10px;
+        left: 10px;
+        width: 34px;
+        height: 34px;
+    }
+
 }
